@@ -1,0 +1,324 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-serif: var(--font-serif);
+  --font-brush: var(--font-brush);
+  --font-body: var(--font-body);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #07060a;
+  color: #f4ecd8;
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  /* 키오스크 모드에서 커서 숨기려면 body 에 .kiosk 클래스 추가 (또는 Chrome --kiosk 모드 사용) */
+}
+body.kiosk {
+  cursor: none;
+}
+
+/* ── 한지 / 먹 질감 ─────────────────────────────── */
+.hanji {
+  background-color: #efe4c8;
+  background-image:
+    radial-gradient(rgba(120, 90, 40, 0.08) 1px, transparent 1px),
+    radial-gradient(rgba(120, 90, 40, 0.05) 1px, transparent 1px),
+    linear-gradient(120deg, rgba(255, 250, 235, 0.6), rgba(225, 210, 175, 0.6));
+  background-size: 7px 7px, 13px 13px, 100% 100%;
+  background-position: 0 0, 4px 4px, 0 0;
+  color: #241a0d;
+  box-shadow:
+    inset 0 0 60px rgba(120, 80, 30, 0.25),
+    0 20px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ink {
+  color: #1a130a;
+  text-shadow: 0 0 1px rgba(20, 12, 4, 0.5);
+}
+
+/* ── 네온 (스캔 화면) ────────────────────────────── */
+.neon-cyan {
+  color: #5ffbf1;
+  text-shadow: 0 0 8px #2bd6ff, 0 0 24px #1488ff;
+}
+.neon-magenta {
+  color: #ff6ad5;
+  text-shadow: 0 0 8px #ff2bd6, 0 0 24px #c814ff;
+}
+
+/* ── 애니메이션 ──────────────────────────────────── */
+@keyframes float-up {
+  0% { transform: translateY(0); opacity: 0.9; }
+  100% { transform: translateY(-40px); opacity: 0; }
+}
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes scan-sweep {
+  0% { top: -10%; }
+  100% { top: 110%; }
+}
+@keyframes unfurl {
+  0% { transform: scaleY(0); opacity: 0; }
+  60% { opacity: 1; }
+  100% { transform: scaleY(1); opacity: 1; }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+@keyframes blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.animate-unfurl { animation: unfurl 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: top center; }
+.animate-pulse-glow { animation: pulse-glow 1.8s ease-in-out infinite; }
+.scan-line {
+  position: absolute; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, transparent, #5ffbf1, transparent);
+  box-shadow: 0 0 18px 4px rgba(95, 251, 241, 0.7);
+  animation: scan-sweep 2.4s linear infinite;
+}
+.caret::after {
+  content: "▍";
+  margin-left: 2px;
+  animation: blink 1s steps(1) infinite;
+  color: #6b4f1d;
+}
+
+.text-vertical {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.18em;
+  line-height: 1.7;
+}
+
+.title-shimmer {
+  background: linear-gradient(90deg, #3a2a10 25%, #b88a2e 50%, #3a2a10 75%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 3.5s linear infinite;
+}
+
+button { font-family: inherit; }
+
+/* ── 인쇄: 점괘지 (A4) ─────────────────────────────────────────────
+   화면에서는 숨기고, 인쇄 시에만 나타남.
+   본문(<main>) 은 인쇄에서 가리고 receipt 만 보이게 한다. */
+.print-only { display: none; }
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html, body {
+    background: #fff !important;
+    color: #000 !important;
+    overflow: visible !important;
+    height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body > *:not(.print-receipt) { display: none !important; }
+  body .print-only { display: block !important; }
+
+  .print-receipt {
+    position: absolute;
+    inset: 0;
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0;
+    padding: 0;
+    page-break-after: always;
+  }
+}
+
+.receipt-paper {
+  position: relative;
+  width: 210mm;
+  height: 297mm;           /* A4 한 장 강제 */
+  padding: 16mm 18mm 14mm 18mm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;        /* 넘쳐도 다음 페이지로 안 넘김 */
+  background-color: #f4ead0;
+  background-image:
+    radial-gradient(rgba(120, 90, 40, 0.10) 1px, transparent 1px),
+    radial-gradient(rgba(120, 90, 40, 0.06) 1px, transparent 1px),
+    linear-gradient(120deg, rgba(255, 250, 235, 0.55), rgba(225, 210, 175, 0.55));
+  background-size: 7px 7px, 13px 13px, 100% 100%;
+  background-position: 0 0, 4px 4px, 0 0;
+  color: #1a130a;
+  font-family: var(--font-serif), "Noto Serif KR", "Apple SD Gothic Neo", serif;
+}
+
+/* 사각 모서리 꺾쇠 */
+.receipt-corner {
+  position: absolute;
+  width: 14mm;
+  height: 14mm;
+  border: 0 solid #5a3a16;
+}
+.receipt-corner.tl { left: 8mm; top: 8mm; border-top-width: 1.5px; border-left-width: 1.5px; }
+.receipt-corner.tr { right: 8mm; top: 8mm; border-top-width: 1.5px; border-right-width: 1.5px; }
+.receipt-corner.bl { left: 8mm; bottom: 8mm; border-bottom-width: 1.5px; border-left-width: 1.5px; }
+.receipt-corner.br { right: 8mm; bottom: 8mm; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+.receipt-header {
+  position: relative;
+  text-align: center;
+  padding-bottom: 6mm;
+  border-bottom: 1px solid rgba(90, 58, 22, 0.4);
+  flex-shrink: 0;
+}
+.receipt-stamp {
+  font-size: 42pt;
+  line-height: 1;
+  color: rgba(140, 30, 30, 0.85);
+  font-weight: 900;
+  margin-bottom: 3mm;
+  letter-spacing: -0.04em;
+}
+.receipt-eyebrow {
+  font-size: 9pt;
+  letter-spacing: 0.35em;
+  color: #6b4f1d;
+  margin-bottom: 2mm;
+}
+.receipt-title {
+  font-family: var(--font-brush), serif;
+  font-size: 38pt;
+  line-height: 1;
+  color: #1a130a;
+  margin-bottom: 2mm;
+}
+.receipt-sub {
+  font-size: 11pt;
+  color: #4a3a1c;
+  letter-spacing: 0.04em;
+}
+
+.receipt-body {
+  display: flex;
+  gap: 8mm;
+  padding: 7mm 0 6mm 0;
+  flex: 1;
+  min-height: 0;
+}
+.receipt-photo {
+  width: 56mm;
+  height: 70mm;            /* 4:5 비율 */
+  object-fit: cover;
+  border: 1.2px solid #5a3a16;
+  border-radius: 1mm;
+  flex-shrink: 0;
+}
+.receipt-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.receipt-paper.no-photo .receipt-content { max-width: 100%; }
+.receipt-recipient {
+  font-size: 14pt;
+  margin-bottom: 4mm;
+  border-bottom: 1px dashed rgba(90, 58, 22, 0.3);
+  padding-bottom: 2mm;
+  color: #2a1f0c;
+}
+.receipt-name-brush {
+  font-family: var(--font-brush), serif;
+  font-size: 24pt;
+  color: #1a130a;
+  margin-right: 2mm;
+}
+.receipt-honor { color: #4a3a1c; }
+.receipt-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 1px 8px;
+  border: 1px solid #5a3a16;
+  border-radius: 999px;
+  font-size: 10pt;
+  color: #5a3a16;
+  margin-bottom: 3mm;
+  letter-spacing: 0.1em;
+}
+.receipt-bigtitle {
+  font-family: var(--font-brush), serif;
+  font-size: 28pt;
+  line-height: 1.15;
+  color: #1a130a;
+  margin: 0 0 3mm 0;
+  word-break: keep-all;
+}
+.receipt-paper.no-photo .receipt-bigtitle { font-size: 36pt; }
+.receipt-subtitle {
+  font-size: 12pt;
+  color: #3a2a10;
+  font-style: italic;
+  margin-bottom: 4mm;
+}
+.receipt-lines {
+  font-size: 11pt;
+  line-height: 1.65;
+  color: #1a130a;
+  word-break: keep-all;
+}
+.receipt-paper.no-photo .receipt-lines { font-size: 12.5pt; line-height: 1.75; }
+.receipt-lines p { margin: 0 0 2.5mm 0; }
+
+.receipt-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding-top: 5mm;
+  margin-top: auto;
+  border-top: 1px solid rgba(90, 58, 22, 0.4);
+  flex-shrink: 0;
+}
+.receipt-seal {
+  width: 22mm;
+  height: 22mm;
+  border-radius: 50%;
+  background: #b3261e;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-8deg);
+  box-shadow: 0 0 0 1mm #f4ead0, 0 0 0 1.5mm #b3261e;
+  font-family: var(--font-serif), serif;
+}
+.receipt-seal-inner {
+  font-size: 9pt;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+}
+.receipt-meta {
+  text-align: right;
+  font-size: 9pt;
+  color: #4a3a1c;
+  line-height: 1.6;
+}
+.receipt-footer-tag {
+  margin-top: 1.5mm;
+  letter-spacing: 0.2em;
+  color: #6b4f1d;
+}
